@@ -2,34 +2,29 @@
 name: Terraform CI
 
 on:
+  pull_request:
+    branches: ["develop"]
   push:
-    branches: [ "develop" ]
+    branches: ["develop"]
 
 jobs:
   terraform:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v2
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v2
-        with:
-          aws-region: ap-south-1
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-
       - name: Terraform Init
-        run: terraform init
-        working-directory: infra-live/dev
+        run: terraform init -input=false
+        working-directory: .
 
       - name: Terraform Validate
         run: terraform validate
-        working-directory: infra-live/dev
+        working-directory: .
 
       - name: Terraform Plan
-        run: terraform plan
-        working-directory: infra-live/dev
+        run: terraform plan -input=false
+        working-directory: .
