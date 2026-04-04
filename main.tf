@@ -7,3 +7,10 @@ resource "null_resource" "example" {
     message = "simple terraform project"
   }
 }
+
+resource "null_resource" "feature_change" {
+  triggers = {
+    branch = "feat/1234"
+    action = "add-basic-resource"
+  }
+}
