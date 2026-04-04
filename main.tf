@@ -14,3 +14,10 @@ resource "null_resource" "feature_change" {
     action = "add-basic-resource"
   }
 }
+
+resource "null_resource" "feature_update" {
+  triggers = {
+    created_at = timestamp()
+    note = "additional block for feat/1234"
+  }
+}
