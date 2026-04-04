@@ -8,6 +8,9 @@ resource "aws_vpc" "main" {
 
 resource "aws_internet_gateway" "igw" {
   vpc_id = aws_vpc.main.id
+  tags = {
+    Name = "rt-igw"
+  }
 }
 
 resource "aws_subnet" "public" {
@@ -15,10 +18,16 @@ resource "aws_subnet" "public" {
   cidr_block = var.public_subnet_cidr
   availability_zone = var.az
   map_public_ip_on_launch = true
+  tags = {
+    Name = "rt-public-subnet"
+  }
 }
 
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.main.id
+  tags = {
+    Name = "rt-public-route-table"
+  }
 }
 
 resource "aws_route" "internet" {
@@ -27,7 +36,4 @@ resource "aws_route" "internet" {
   gateway_id = aws_internet_gateway.igw.id
 }
 
-resource "aws_route_table_association" "assoc" {
-  subnet_id = aws_subnet.public.id
-  route_table_id = aws_route_table.public.id
-}
+
