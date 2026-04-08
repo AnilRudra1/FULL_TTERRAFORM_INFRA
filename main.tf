@@ -13,6 +13,46 @@ provider "aws" {
   region = var.aws_region
 }
 
+# S3 bucket for Terraform state (created automatically)
+resource "aws_s3_bucket" "terraform_state" {
+  bucket = var.state_bucket_name
+
+  tags = {
+    Name        = "terraform-state"
+    Environment = "shared"
+  }
+}
+
+# Enable versioning on S3 bucket
+resource "aws_s3_bucket_versioning" "terraform_state" {
+  bucket = aws_s3_bucket.terraform_state.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+# Block public access to S3 bucket
+resource "aws_s3_bucket_public_access_block" "terraform_state" {
+  bucket = aws_s3_bucket.terraform_state.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+# Enable encryption for S3 bucket
+resource "aws_s3_bucket_server_side_encryption_configuration" "terraform_state" {
+  bucket = aws_s3_bucket.terraform_state.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
 variable "aws_region" {
   description = "AWS region for all resources"
   type        = string
@@ -41,6 +81,12 @@ variable "instance_type" {
   description = "EC2 instance type for all instances"
   type        = string
   default     = "t3.micro"
+}
+
+variable "state_bucket_name" {
+  description = "Name of the S3 bucket for Terraform state (must be globally unique)"
+  type        = string
+  default     = "terraform-state-bucket-12345"
 }
 
 module "vpc" {

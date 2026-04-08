@@ -31,33 +31,22 @@ Then open a PR into `develop`.
 
 ## Bootstrap (First Time Setup)
 
-Before using this Terraform project, you must create the S3 bucket and DynamoDB table for state management:
+**Important:** You cannot create the S3 bucket and use it as backend in the same Terraform apply (chicken-and-egg problem). So you need to do this in two steps:
 
-1. Update `bootstrap/variables.tf` and change `state_bucket_name` to a globally unique name:
-   ```hcl
-   variable "state_bucket_name" {
-     default = "my-terraform-state-bucket-xyz"  # Must be globally unique
-   }
-   ```
-
-2. Run the bootstrap:
+1. **First, use local backend to create the bucket:**
    ```bash
-   cd bootstrap
-   terraform init
-   terraform apply
+   # Edit variables.tf and change state_bucket_name to a unique name
+   terraform init  # Uses local backend initially
+   terraform apply  # Creates the S3 bucket with versioning
    ```
 
-3. Note the outputs—these are your S3 bucket name and DynamoDB table name.
-
-4. Back in the root directory, initialize Terraform with the created resources:
+2. **Then, switch to S3 backend:**
    ```bash
-   cd ..
-   terraform init -backend-config="bucket=<your-bucket-name>" \
-     -backend-config="region=us-east-1" \
-     -backend-config="dynamodb_table=terraform-lock"
+   terraform init -backend-config="bucket=<your-bucket-name>" -backend-config="region=us-east-1"
+   terraform apply  # Now state is stored in S3
    ```
 
-5. You're ready! The S3 bucket now has versioning enabled and state locking is active.
+The S3 bucket will have versioning enabled automatically.
 
 ## Run locally
 terraform validate
